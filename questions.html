@@ -126,7 +126,7 @@ input.txt:focus{outline:none;border-color:var(--acc)}
 .hb{background:var(--warnbg);border-left:5px solid #f5b83d;border-radius:10px;padding:9px 12px;font-size:.95rem;animation:fade .25s}
 .hb small{display:block;font-weight:700;color:#9a6200;margin-bottom:2px}
 .sum{font-weight:650;padding:2px 2px}
-.msp{grid-column:1/-1;border:2px dashed var(--acc40);border-radius:14px;padding:14px;background:#fcfcff;animation:fade .2s}
+.msp{margin-top:18px;border:2px dashed var(--acc40);border-radius:14px;padding:14px;background:#fcfcff;animation:fade .2s}
 .msp h3{font-size:1rem;margin-bottom:8px}
 .msp .imgbox{margin-bottom:12px}
 .mrows{display:flex;flex-direction:column;gap:8px}
@@ -301,6 +301,12 @@ table.rt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bo
 .qtopic .chip{margin-right:4px}
 @media(max-width:600px){.campus.compact{grid-template-columns:minmax(110px,42%) 1fr;top:52px}.campus.compact #cv{height:clamp(84px,14vh,120px)}.cbadge{font-size:.8rem;padding:5px 10px}}
 @media print{.fxc,.gob,.campus,.dbar{display:none!important}}
+
+/* ---- tapping the mark scheme and the + / − marks on iPad, phone and computer ---- */
+html,body,button,a,.btn,.pill,.pc,.opt,.imgbox,tr.q,.cchip{touch-action:manipulation}   /* quick double-taps add two marks instead of zooming the page */
+.step,.step button,.step output{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){.step button{width:50px;height:46px;font-size:1.4rem}.step output{min-width:52px;font-size:1.15rem}}
+.msp,.msin{scroll-margin-top:calc(var(--stk,0px) + 64px)}   /* opening the mark scheme scrolls it to just under the sticky bars */
 
 /* several answer boxes */
 .arow.bxrow{align-items:flex-start}
@@ -5888,7 +5894,8 @@ const FX = (() => {
     addEventListener('resize', resize);
   }
   function resize() {
-    if (!cv) return; const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    /* iPads and phones draw the full-screen snow at a lighter resolution so taps stay smooth while it plays */
+    if (!cv) return; const d = Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
   }
@@ -6627,7 +6634,7 @@ function accVars(hex) {
 }
 /* ---------- views ---------- */
 function render() {
-  hideKB(); stopTimer();
+  flushMoment(true); hideKB(); stopTimer();
   const app = $('#app'); app.replaceChildren();
   document.body.style.cssText = accVars(cur ? cur.p.color : '#5b5bf0');
   if (!cur) { document.title = 'Maths Paper Practice'; return app.append(homeView()); }
@@ -6671,7 +6678,7 @@ function homeView() {
     el('div', { class: 'who' }, el('label', { for: 'nm', style: 'font-weight:650' }, 'Your name'), el('input', { id: 'nm', type: 'text', placeholder: 'optional', value: name, maxlength: 40, oninput: e => store('name', e.target.value) }), gearBits(true)),
     el('div', { class: 'homec' }, campusEl({ title: 'Build Brighton College 🎄' })),
     grid,
-    el('p', { class: 'foot' }, 'Your answers are saved in this browser only. Works offline. Maths editor: MathLive (MIT licence). 3D: three.js (MIT licence).'));
+    el('p', { class: 'foot' }, 'Your answers are saved in this browser only. Once the page has loaded it keeps working without Wi-Fi. Maths editor: MathLive (MIT licence). 3D: three.js (MIT licence). Version 5 · 7 Dec 2026.'));
 }
 function openSetup(p) {
   const st = load('p.' + p.key, null);
@@ -6717,6 +6724,11 @@ const credit = (st, P, qi) => { const s = qScore(qi, st, P), c = s.max ? Math.mi
 const cItems = () => PAPERS.map(P => { const st = cur && cur.p === P ? cur.st : load('p.' + P.key, null), n = P.qs.length; let d = 0; if (st) P.qs.forEach((q, qi) => { d += credit(st, P, qi); }); return { f: n ? Math.min(1, d / n) : 0, n: P.title, r: Math.max(0, Math.ceil(n - d - 0.001)) }; });
 /* a question 'lifts' the building when it earns marks; the best result is kept even if you change the answer later */
 function lift(p, st, qi) { const s = qScore(qi, st, p), c = s.max ? Math.min(1, s.got / s.max) : 0; st.cr = st.cr || {}; if (c > (st.cr[qi] || 0) + 1e-9) { st.cr[qi] = c; return true; } return false; }
+/* the reward (flying brick, glow, badge, celebration) waits until the pupil stops tapping the + / − marks,
+   so a few quick taps give one tidy animation instead of a pile-up; leaving the page just banks the credit */
+let momT = 0, momFn = null;
+function momentLater(fn, ms) { clearTimeout(momT); momFn = fn; momT = setTimeout(() => flushMoment(false), ms == null ? 600 : ms); }
+function flushMoment(skip) { clearTimeout(momT); momT = 0; const f = momFn; momFn = null; if (f) f(!!skip); }
 const bpct = {};
 function campusEl(o) {
   if (typeof campusCard !== 'function' || load('campus', 1) === 0) return null;
@@ -6738,7 +6750,7 @@ function buildMoment(from, p) {
     campusRefresh(p); card.classList.remove('grow'); void card.offsetWidth; card.classList.add('grow'); setTimeout(() => card.classList.remove('grow'), 2000);
     const gain = Math.max(1, Math.round((now - was) * 100)), done = now >= 1 - 1e-6;
     const b = el('div', { class: 'cbadge' }, done ? '🎄 ' + BN[pi] + ' is finished!' : '+' + gain + '% · ' + BE[pi] + ' ' + BN[pi] + ' ' + Math.floor(now * 100) + '% built');
-    card.append(b); setTimeout(() => b.remove(), 2700);
+    card.querySelectorAll('.cbadge').forEach(x => x.remove()); card.append(b); setTimeout(() => b.remove(), 2700);
     if (done) FX.celebrate(card, true);
     stk();
   };
@@ -6890,6 +6902,7 @@ function questionView() {
   const hints = el('div', { class: 'hints' });
   const sum = el('div', { class: 'sum' });
   const msHold = el('div', { style: 'display:contents' });
+  let sumH = 0, msBtn = null;
   const hbtn = el('button', { class: 'btn hint', onclick: () => { st.hint[qi] = Math.min(q.h.length, (st.hint[qi] || 0) + 1); persist(); drawHints(); } });
   function drawHints() {
     const n = st.hint[qi] || 0;
@@ -6902,7 +6915,10 @@ function questionView() {
     const anyChk = q.p.some((x, pi) => st.chk[part_k(qi, pi)] && x.t !== 'self');
     const room = q.p.some((x, pi) => { const k = part_k(qi, pi); return partMarks(x, eff(st, k), st.meth[k]).cap > 0 && x.t !== 'self'; });
     sum.textContent = anyChk && !ro ? 'Marks so far: ' + tot.got + ' / ' + tot.max + (room && tot.got < tot.max ? ' – open the mark scheme to add any method marks you earned.' : '') : '';
+    /* while the mark scheme is open, the "Marks so far" line may get shorter but never lets the page shift under the + / − buttons (Safari has no scroll anchoring) */
+    holdSum();
   }
+  function holdSum() { if (st.ms[qi]) { const h = sum.offsetHeight; if (h > sumH) { sumH = h; sum.style.minHeight = h + 'px'; } } }
   function moment(from) { if (lift(p, st, qi)) { persist(); buildMoment(from || ans, p); } }
   function changed(k, v) { st.ans[k] = v; delete st.chk[k]; if (st.ovr) delete st.ovr[k]; persist(); const e = document.getElementById('fb-' + k); if (e) { e.className = 'fb'; e.textContent = ''; } refreshPill(qi); drawFb(); refreshBar(); }
   function onDraw() {
@@ -6925,18 +6941,30 @@ function questionView() {
     persist(); drawFb(); refreshPill(qi); if (st.ms[qi]) drawMS();
     cheer(was, true); moment(tools.querySelector('.chk'));
   }
+  function syncMsBtn() { if (msBtn) msBtn.textContent = st.ms[qi] ? '📖 Hide mark scheme' : '📖 Mark scheme'; }
+  /* the reward for new marks starts at the + button that was tapped (or the panel), and fires once the pupil pauses */
+  function rewardLater(from) {
+    momentLater(skip => {
+      if (skip) { if (lift(p, st, qi)) persist(); return; }
+      const src = from && from.isConnected ? from : msHold.firstElementChild;
+      cheer(null, false); moment(src && src.isConnected ? src : null);
+    });
+  }
   function drawMS() {
-    msHold.replaceChildren(); if (!st.ms[qi]) return;
-    msHold.append(msPanel(qi, { onChange: () => { drawFb(); refreshPill(qi); cheer(null, false); moment(msHold); } }));
+    if (!st.ms[qi]) { msHold.replaceChildren(); sumH = 0; sum.style.minHeight = ''; syncMsBtn(); return; }
+    const have = msHold.firstElementChild;
+    if (have && have._refresh) have._refresh();     // already open: update the marks in place, the picture stays put (no flash)
+    else msHold.replaceChildren(msPanel(qi, { onChange: from => { drawFb(); refreshPill(qi); rewardLater(from); } }));
+    holdSum(); syncMsBtn();
   }
   function toggleMS() {
     if (st.ms[qi]) { st.ms[qi] = 0; persist(); drawMS(); return; }
     const hasChk = q.p.some((x, pi) => st.chk[part_k(qi, pi)]);
-    const open = () => { st.ms[qi] = 1; persist(); drawMS(); msHold.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    const open = () => { st.ms[qi] = 1; persist(); drawMS(); const pn = msHold.firstElementChild; if (pn) pn.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); };
     if (prac && !ro && !hasChk && needsAnswer(qi)) confirmBox('Have you had a go?', 'Trying the question first (and using a hint if you are stuck) helps you learn more. You can check your answer before you look.', 'Show the mark scheme', open); else open();
   }
   if (!ro && prac) tools.append(...[hbtn, needsAnswer(qi) ? el('button', { class: 'btn chk', onclick: checkQ }, '✔ Check answer') : null].filter(Boolean));
-  if (prac || ro) { const mb = el('button', { class: 'btn msb', onclick: () => { toggleMS(); mb.textContent = st.ms[qi] ? '📖 Hide mark scheme' : '📖 Mark scheme'; } }, st.ms[qi] ? '📖 Hide mark scheme' : '📖 Mark scheme'); tools.append(mb); }
+  if (prac || ro) { msBtn = el('button', { class: 'btn msb', onclick: toggleMS }, st.ms[qi] ? '📖 Hide mark scheme' : '📖 Mark scheme'); tools.append(msBtn); }
   if (!prac && !ro) tools.append(el('button', { class: 'btn' + (st.flag[qi] ? ' hint' : ''), onclick: e => { st.flag[qi] = st.flag[qi] ? 0 : 1; persist(); e.target.textContent = st.flag[qi] ? '🚩 Flagged for review' : '🚩 Flag for review'; refreshPill(qi); const pb = document.querySelector('.pill[data-qi="' + qi + '"]'); if (pb) { const fl = pb.querySelector('.fl'); if (st.flag[qi] && !fl) pb.append(el('span', { class: 'fl' }, '🚩')); if (!st.flag[qi] && fl) fl.remove(); } } }, st.flag[qi] ? '🚩 Flagged for review' : '🚩 Flag for review'));
   side.append(ans);
   if (tools.children.length) side.append(tools);
@@ -6944,12 +6972,12 @@ function questionView() {
   const head = el('div', { class: 'qhead' }, el('h2', {}, 'Question ' + q.n), el('span', { class: 'chip' }, q.topic), el('span', { class: 'chip grey' }, q.cat), el('span', { class: 'chip grey' }, mk(q.marks)), st.done ? el('span', { class: 'chip ' + (qScore(qi).got === q.marks ? '' : 'grey') }, 'You scored ' + qScore(qi).got + '/' + q.marks) : null);
   const shapes = st.draw[qi] = st.draw[qi] || [];
   const pic = ro && !shapes.length ? imgBox(p.key, 'q', q.n, q.qd, 'Question ' + q.n) : DRAW.make(p.key, q.n, q.qd, shapes, { open: !!q.dr && !ro, hasDraw: !!q.dr, ro, onChange: onDraw }).node;
-  const grid = el('div', { class: 'qgrid' }, pic, side, msHold);
+  const grid = el('div', { class: 'qgrid' }, pic, side);   // the mark scheme panel sits BELOW the grid, so the sticky answer column can never slide over it
   const last = qi === p.qs.length - 1;
   const pager = el('div', { class: 'pager noprint' },
     el('button', { class: 'btn', disabled: qi === 0, onclick: () => go('q', qi - 1) }, '◀ Back'),
     last ? (ro ? el('button', { class: 'btn pri', onclick: () => go('results') }, 'Back to results') : el('button', { class: 'btn pri', onclick: () => go('finish') }, 'Finish ▶')) : el('button', { class: 'btn pri', onclick: () => go('q', qi + 1) }, 'Next ▶'));
-  const page = el('div', {}, topBar('q'), el('div', { class: 'wrap' }, pillsView(), prac || ro ? campusEl({ compact: true, focus: PAPERS.indexOf(p) }) : null, el('div', { class: 'qcard' }, head, grid), pager));
+  const page = el('div', {}, topBar('q'), el('div', { class: 'wrap' }, pillsView(), prac || ro ? campusEl({ compact: true, focus: PAPERS.indexOf(p) }) : null, el('div', { class: 'qcard' }, head, grid, msHold), pager));
   setTimeout(() => { fields.forEach(([f, k]) => { try { f.value = st.ans[k] || ''; } catch (e) {} }); bxFields.forEach(([g, k, i]) => { try { g.value = (st.bx[k] || [])[i] || ''; } catch (e) {} }); drawHints(); drawFb(); drawMS(); }, 0);
   return page;
 }
@@ -6959,6 +6987,9 @@ function msPanel(qi, opts) {
   opts = opts || {};
   const { p, st } = cur, q = p.qs[qi];
   const rows = el('div', { class: 'mrows' });
+  /* the rows are redrawn in place (the picture above them is never rebuilt), so nothing flashes or reloads while marks change */
+  function fill() {
+  rows.replaceChildren();
   q.p.forEach((part, pi) => {
     const k = part_k(qi, pi), raw = st.chk[k], c = eff(st, k), mm = partMarks(part, c, st.meth[k]), lab = part.l || (part.t === 'self' ? 'Task' : q.p.length > 1 ? '' : 'Answer');
     let d;
@@ -6968,10 +6999,14 @@ function msPanel(qi, opts) {
     else if (c && c.r === 'partial') d = 'Part of the answer was right: +' + mk(mm.ans) + '.';
     else d = (c ? 'The answer did not match. ' : 'Not checked yet. ') + (mm.cap > 0 ? 'Add any method marks (M marks) you earned in your working – up to ' + mm.cap + '.' : 'The answer mark is lost, and there are no separate method marks here.');
     const ovb = part.t !== 'self' && raw && (c.own || raw.r !== 'correct') ? el('button', { class: 'btn sm', title: 'Use this if your answer is the same as the mark scheme but the checker did not accept it', onclick: () => { st.ovr = st.ovr || {}; if (c.own) delete st.ovr[k]; else st.ovr[k] = 1; persist(); again(); } }, c.own ? '↶ Undo: my answer was not right' : '✓ My answer matches the scheme') : null;
-    rows.append(el('div', { class: 'mrow' }, el('b', { class: 'plab' }, lab), el('div', { class: 'd' }, d), ovb, mm.cap > 0 ? stepper(st.meth[k] || 0, mm.cap, v => { st.meth[k] = v; persist(); opts.onChange && opts.onChange(); }) : null, mm.cap > 0 ? el('span', { style: 'color:var(--mut);font-size:.85rem' }, 'of ' + mm.cap) : null));
+    const sp = mm.cap > 0 ? stepper(st.meth[k] || 0, mm.cap, v => { st.meth[k] = v; persist(); opts.onChange && opts.onChange(sp); }) : null;
+    rows.append(el('div', { class: 'mrow' }, el('b', { class: 'plab' }, lab), el('div', { class: 'd' }, d), ovb, sp, mm.cap > 0 ? el('span', { style: 'color:var(--mut);font-size:.85rem' }, 'of ' + mm.cap) : null));
   });
+  }
+  fill();
   const box = el('div', { class: opts.inline ? 'msin' : 'msp' }, el('h3', {}, '📖 Mark scheme – question ' + q.n), imgBox(p.key, 'm', q.n, q.md, 'Mark scheme for question ' + q.n), el('h3', { style: 'font-size:.95rem' }, 'Add your marks'), rows);
-  function again() { const n = msPanel(qi, opts); box.replaceWith(n); opts.onChange && opts.onChange(); }
+  box._refresh = fill;
+  function again() { fill(); opts.onChange && opts.onChange(); }
   return box;
 }
 
