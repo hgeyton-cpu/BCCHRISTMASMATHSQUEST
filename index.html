@@ -37,6 +37,14 @@ h1{margin:6px 0 10px;font:800 clamp(2.2rem,7vw,3.4rem)/1.1 var(--head);text-alig
 .tips b{color:#fff}
 .tips p{margin:0 0 8px}.tips p:last-child{margin:0}
 .foot{margin-top:22px;text-align:center;color:#aab2e6;font-size:.85rem}
+.ask{margin:6px 0 14px;text-align:center;font:800 1.35rem var(--head)}
+.courses{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.courses .card{border-top:8px solid var(--c,#6b4ce6);min-height:260px}
+.card .n{align-self:flex-start;font-size:.8rem;font-weight:700;border-radius:99px;padding:3px 11px;background:#efeafd;color:#3d2c8f}
+.card .n.soon{background:#fde9ee;color:#a3243f}
+.card.explore{flex-direction:row;align-items:center;gap:16px;margin-top:18px;min-height:0;padding:16px 20px;flex-wrap:wrap}
+.card.explore .em{font-size:2.2rem}.card.explore h2{font-size:1.2rem}.card.explore p{font-size:.92rem}
+.card.explore>div:nth-child(2){flex:1;min-width:200px}.card.explore .go{margin:0}
 </style>
 </head>
 <body>
@@ -44,20 +52,39 @@ h1{margin:6px 0 10px;font:800 clamp(2.2rem,7vw,3.4rem)/1.1 var(--head);text-alig
   <div class="eyebrow">🎄 Brighton College</div>
   <h1>Maths Quest</h1>
   <p class="lead">Practise real exam papers, then watch the college grow, one question at a time.</p>
-  <div class="cards">
-    <a class="card" href="questions.html">
-      <div class="em" aria-hidden="true">📝</div>
-      <h2>Maths Paper Practice</h2>
-      <p>Nine papers with hints, mark schemes and a timed exam mode. Every question you try builds part of the college.</p>
-      <span class="go">Start practising →</span>
+  <h2 class="ask">What are you studying?</h2>
+  <div class="cards courses">
+    <a class="card" href="alevel.html" style="--c:#6b4ce6">
+      <div class="em" aria-hidden="true">📈</div>
+      <h2>A-level (Single)</h2>
+      <p>Edexcel A-level Pure papers from June 2018 and the Upper Sixth mocks, with hints, mark schemes and grade boundaries.</p>
+      <span class="n">10 papers</span><span class="go">Start practising →</span>
     </a>
-    <a class="card" href="explorer.html">
-      <div class="em" aria-hidden="true">🏫</div>
-      <h2>3D College Explorer</h2>
-      <p>Spin, zoom and tap the buildings. Switch between day and night, add snow, or turn the rugby pitch into Eden Park. Tap a building to jump to its paper.</p>
-      <span class="go">Explore the college →</span>
+    <a class="card" href="alevel-fm.html" style="--c:#c2415d">
+      <div class="em" aria-hidden="true">➕</div>
+      <h2>A-level Further Maths</h2>
+      <p>The Further Maths papers for the Upper Sixth. These are being added, so check back soon.</p>
+      <span class="n soon">Coming soon</span><span class="go">See what is planned →</span>
+    </a>
+    <a class="card" href="questions.html" style="--c:#2f9e5b">
+      <div class="em" aria-hidden="true">📝</div>
+      <h2>Edexcel IGCSE &amp; AQA Further Maths</h2>
+      <p>All nine papers: the IGCSE Maths mocks and June 2018 papers, plus the two Further Maths mocks.</p>
+      <span class="n">9 papers</span><span class="go">Start practising →</span>
+    </a>
+    <a class="card" href="igcse.html" style="--c:#e08a00">
+      <div class="em" aria-hidden="true">📘</div>
+      <h2>Edexcel IGCSE</h2>
+      <p>The IGCSE Maths mocks and June 2018 papers only, without the Further Maths papers.</p>
+      <span class="n">7 papers</span><span class="go">Start practising →</span>
     </a>
   </div>
+  <a class="card explore" href="explorer.html">
+    <div class="em" aria-hidden="true">🏫</div>
+    <div><h2>3D College Explorer</h2>
+    <p>Spin, zoom and tap the buildings. Switch between day and night, add snow, or turn the rugby pitch into Eden Park.</p></div>
+    <span class="go">Explore →</span>
+  </a>
   <div class="tips">
     <p>📱 <b>On an iPad or phone:</b> tap the Share button, then <b>Add to Home Screen</b>, and it opens like an app.</p>
     <p>💾 Your answers and progress are saved on the device you are using, so carry on with the same device and browser to pick up where you left off.</p>
