@@ -88,11 +88,11 @@ function mkCampus(){
 function cpText(){
   const it=CP.items,f=CP.foc,q=it.filter(x=>x&&x.f>=0),done=q.filter(x=>x.f>=1).length,cp=CP.card.classList.contains('compact');
   if(f>=0&&it[f]&&it[f].f>=0){const x=it[f],pc=Math.floor(x.f*100);
-    return BE[f]+' '+BN[f]+(x.n&&!cp?' ('+x.n+')':'')+': '+(x.f>=1?'finished and lit up for Christmas! 🎄':pc+'% built'+(x.r>0?(cp?' · ':', ')+x.r+' more question'+(x.r>1?'s':'')+' to finish it.':'.'))}
+    return BN[f]+(x.n&&!cp?' ('+x.n+')':'')+': '+(x.f>=1?'finished and lit up for Christmas!':pc+'% built'+(x.r>0?(cp?' · ':', ')+x.r+' more question'+(x.r>1?'s':'')+' to finish it.':'.'))}
   if(q.length&&done>=q.length)return 'Campus complete! Every building is finished and the whole college is lit up for Christmas. 🎄';
   const nx=q.filter(x=>x.f<1).sort((a,b)=>b.f-a.f)[0];
   if(!nx||nx.f<=0)return 'Tick off a question and watch the college start to rise.';
-  const i=it.indexOf(nx);return 'Buildings finished: '+done+' of '+q.length+'. Closest to done: '+BE[i]+' '+BN[i]+(nx.r>0?' ('+nx.r+' question'+(nx.r>1?'s':'')+' to go).':'.')
+  const i=it.indexOf(nx);return 'Buildings finished: '+done+' of '+q.length+'. Closest to done: '+BN[i]+(nx.r>0?' ('+nx.r+' question'+(nx.r>1?'s':'')+' to go).':'.')
 }
 /* items: one per building, in order: {f:0..1 (or -1 for a building that is already standing), n:'name of the paper', r:questions left}. opts: {compact:true, focus:index, title:'text'} */
 function campusCard(items,o){
@@ -102,7 +102,7 @@ function campusCard(items,o){
   const lg=c.querySelector('#cleg');lg.textContent='';
   items.forEach((it,i)=>{if(i>=N||!it||it.f<0)return;const b=document.createElement('button');b.type='button';b.className='cchip'+(it.f>=1?' done':'')+(i===CP.foc?' on':'');
     b.title=BN[i]+(it.n?' · '+it.n:'');b.setAttribute('aria-pressed',String(i===CP.foc));b.setAttribute('aria-label',BN[i]+', '+(it.f>=1?'finished':Math.floor(it.f*100)+' per cent built'));
-    b.innerHTML='<span class="ce">'+BE[i]+'</span><span class="cc">'+(it.f>=1?'✓':Math.floor(it.f*100)+'%')+'</span>';
+    b.innerHTML='<span class="ce">'+BN[i].split(' ')[0]+'</span><span class="cc">'+(it.f>=1?'✓':Math.floor(it.f*100)+'%')+'</span>';
     b.onclick=()=>{CP.foc=CP.foc===i?-1:i;if(CP.api)CP.api.focus(CP.foc);campusCard(CP.items,{compact:CP.card.classList.contains('compact'),focus:CP.foc,title:o.title})};lg.appendChild(b)});
   c.querySelector('#cpt').textContent=cpText();
   {const x=CP.foc>=0?items[CP.foc]:null,bar=c.querySelector('.cbar i');bar.style.width=(x&&x.f>=0?Math.min(100,x.f*100):0)+'%'}
