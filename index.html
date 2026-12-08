@@ -9,76 +9,110 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maths Quest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1033">
+<meta name="theme-color" content="#0a1f44">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <style>
-:root{--ink:#241a4d;--gold:#f5b50a;--head:'Trebuchet MS',system-ui,sans-serif}
+:root{--navy:#0a1f44;--navy2:#14306b;--sky:#4a86d4;--gold:#c9a24a;--gold2:#e6c473;--cream:#faf7ef;--ink:#13234a;--mut:#56628a;
+  --serif:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  background:#0b1033 radial-gradient(ellipse at 50% -10%,#3b3b9a 0,#1a1b5e 45%,#0b1033 80%) fixed;
-  padding:calc(30px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
-main{max-width:860px;margin:0 auto}
-.eyebrow{font:700 .85rem var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:center}
-h1{margin:6px 0 10px;font:800 clamp(2.2rem,7vw,3.4rem)/1.1 var(--head);text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-.lead{max-width:560px;margin:0 auto 28px;text-align:center;color:#d9defa;font-size:1.08rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.card{display:flex;flex-direction:column;gap:8px;padding:24px 22px;border-radius:22px;background:#fff;color:var(--ink);text-decoration:none;
-  box-shadow:0 6px 0 rgba(0,0,0,.28),0 18px 40px rgba(0,0,0,.35);min-height:220px;-webkit-tap-highlight-color:transparent}
-.card:active{transform:translateY(2px);box-shadow:0 4px 0 rgba(0,0,0,.28),0 10px 24px rgba(0,0,0,.35)}
-.card:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
-.card .em{font-size:2.7rem;line-height:1}
-.card h2{margin:0;font:800 1.5rem/1.2 var(--head)}
-.card p{margin:0;color:#4d4673;flex:1}
-.card .go{align-self:flex-start;margin-top:8px;padding:11px 22px;border-radius:99px;background:var(--gold);color:var(--ink);font:800 1.02rem var(--head)}
-.tips{margin:26px auto 0;max-width:640px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.1);color:#e6e9ff;font-size:.95rem}
-.tips b{color:#fff}
-.tips p{margin:0 0 8px}.tips p:last-child{margin:0}
-.foot{margin-top:22px;text-align:center;color:#aab2e6;font-size:.85rem}
-.ask{margin:6px 0 14px;text-align:center;font:800 1.35rem var(--head)}
-.courses{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
-.courses .card{border-top:8px solid var(--c,#6b4ce6);min-height:260px}
-.card .n{align-self:flex-start;font-size:.8rem;font-weight:700;border-radius:99px;padding:3px 11px;background:#efeafd;color:#3d2c8f}
-.card .n.soon{background:#fde9ee;color:#a3243f}
-.card.explore{flex-direction:row;align-items:center;gap:16px;margin-top:18px;min-height:0;padding:16px 20px;flex-wrap:wrap}
-.card.explore .em{font-size:2.2rem}.card.explore h2{font-size:1.2rem}.card.explore p{font-size:.92rem}
-.card.explore>div:nth-child(2){flex:1;min-width:200px}.card.explore .go{margin:0}
+body{margin:0;min-height:100vh;min-height:100dvh;color:#fff;font:16px/1.5 var(--sans);
+  background:var(--navy) radial-gradient(ellipse 120% 60% at 50% -8%,#2a5db0 0,#14306b 42%,#0a1f44 78%) fixed;
+  padding:0 calc(18px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+.topbar{height:5px;margin:0 calc(-18px - env(safe-area-inset-right)) 0 calc(-18px - env(safe-area-inset-left));background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+main{max-width:920px;margin:0 auto;padding-top:calc(30px + env(safe-area-inset-top))}
+.crest{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+.crest i{display:block;height:1px;width:clamp(28px,12vw,90px);background:linear-gradient(90deg,transparent,var(--gold))}
+.crest i:last-child{transform:scaleX(-1)}
+.eyebrow{font:700 .82rem var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold2);text-align:center}
+h1{margin:4px 0 8px;font:700 clamp(2.4rem,8vw,4rem)/1.05 var(--serif);text-align:center;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--gold2)}
+.lead{max-width:560px;margin:0 auto 26px;text-align:center;color:#cfdcf7;font-size:1.06rem}
+.step{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font:700 .8rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);font:700 .85rem var(--serif);letter-spacing:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.tab{appearance:none;cursor:pointer;text-align:left;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);border-radius:18px;padding:16px 18px;
+  display:flex;flex-direction:column;gap:2px;font:inherit;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,transform .1s}
+.tab:hover{background:rgba(255,255,255,.12)}
+.tab:active{transform:translateY(1px)}
+.tab:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.tab small{font:700 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.tab strong{font:700 1.3rem/1.2 var(--serif)}
+.tab span{font-size:.9rem;color:#cfdcf7}
+.tab[aria-selected=true]{background:var(--cream);border-color:var(--gold);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.tab[aria-selected=true] small{color:#8a6a1c}
+.tab[aria-selected=true] span{color:var(--mut)}
+.panel[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 22px 20px;border-radius:20px;background:var(--cream);color:var(--ink);text-decoration:none;
+  border-top:7px solid var(--c,var(--navy2));box-shadow:0 6px 0 rgba(0,0,0,.22),0 18px 38px rgba(0,0,0,.3);min-height:230px;-webkit-tap-highlight-color:transparent}
+.card:active{transform:translateY(2px)}
+.card:focus-visible{outline:4px solid var(--gold2);outline-offset:3px}
+.card .em{font-size:2.4rem;line-height:1}
+.card h2{margin:2px 0 0;font:700 1.45rem/1.2 var(--serif)}
+.card p{margin:0;color:var(--mut);flex:1;font-size:.97rem}
+.card .n{align-self:flex-start;font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 12px;background:#e8eefb;color:#1d3d85}
+.card .go{align-self:flex-start;margin-top:8px;padding:10px 22px;border-radius:99px;background:var(--navy);color:#fff;font:700 .98rem var(--sans)}
+.card:hover .go{background:var(--navy2)}
+.card.explore{flex-direction:row;align-items:center;gap:16px;margin-top:22px;min-height:0;padding:16px 20px;flex-wrap:wrap;border-top-color:var(--gold)}
+.card.explore .em{font-size:2.1rem}.card.explore h2{font-size:1.2rem}.card.explore p{font-size:.92rem}
+.card.explore>div:nth-child(2){flex:1;min-width:200px}.card.explore .go{margin:0;background:var(--gold);color:var(--navy)}
+.crumb{margin:0 0 14px;text-align:center;color:#cfdcf7;font-size:.92rem}
+.tips{margin:26px auto 0;max-width:660px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#dbe6ff;font-size:.93rem}
+.tips b{color:#fff}.tips p{margin:0 0 8px}.tips p:last-child{margin:0}
+.foot{margin-top:22px;text-align:center;color:#9fb2dd;font-size:.84rem}
+@media(max-width:520px){.tabs{grid-template-columns:1fr}.tab{padding:13px 16px}}
 </style>
 </head>
 <body>
+<div class="topbar"></div>
 <main>
-  <div class="eyebrow">🎄 Brighton College</div>
-  <h1>Maths Quest</h1>
+  <div class="crest" aria-hidden="true"><i></i><div class="eyebrow">Brighton College · Mathematics</div><i></i></div>
+  <h1>Maths <em>Quest</em></h1>
   <p class="lead">Practise real exam papers, then watch the college grow, one question at a time.</p>
-  <h2 class="ask">What are you studying?</h2>
-  <div class="cards courses">
-    <a class="card" href="alevel.html" style="--c:#6b4ce6">
-      <div class="em" aria-hidden="true">📈</div>
-      <h2>A-level (Single)</h2>
-      <p>Edexcel A-level Pure papers from June 2018 and the Upper Sixth mocks, with hints, mark schemes and grade boundaries.</p>
-      <span class="n">10 papers</span><span class="go">Start practising →</span>
-    </a>
-    <a class="card" href="alevel-fm.html" style="--c:#c2415d">
-      <div class="em" aria-hidden="true">➕</div>
-      <h2>A-level Further Maths</h2>
-      <p>The Further Maths papers for the Upper Sixth. These are being added, so check back soon.</p>
-      <span class="n soon">Coming soon</span><span class="go">See what is planned →</span>
-    </a>
-    <a class="card" href="questions.html" style="--c:#2f9e5b">
-      <div class="em" aria-hidden="true">📝</div>
-      <h2>Edexcel IGCSE &amp; AQA Further Maths</h2>
-      <p>All nine papers: the IGCSE Maths mocks and June 2018 papers, plus the two Further Maths mocks.</p>
-      <span class="n">9 papers</span><span class="go">Start practising →</span>
-    </a>
-    <a class="card" href="igcse.html" style="--c:#e08a00">
-      <div class="em" aria-hidden="true">📘</div>
-      <h2>Edexcel IGCSE</h2>
-      <p>The IGCSE Maths mocks and June 2018 papers only, without the Further Maths papers.</p>
-      <span class="n">7 papers</span><span class="go">Start practising →</span>
-    </a>
+
+  <div class="step"><b>1</b>Choose your stage</div>
+  <div class="tabs" role="tablist" aria-label="Choose your stage">
+    <button class="tab" role="tab" id="t-six" aria-controls="p-six" aria-selected="true" data-p="six"><small>Sixth Form</small><strong>A-level</strong><span>Single and Further Maths</span></button>
+    <button class="tab" role="tab" id="t-gcse" aria-controls="p-gcse" aria-selected="false" data-p="gcse"><small>Years 10 &amp; 11</small><strong>GCSE &amp; IGCSE</strong><span>Edexcel IGCSE and AQA Further Maths</span></button>
   </div>
+
+  <div class="step"><b>2</b>Choose your course</div>
+  <section class="panel" id="p-six" role="tabpanel" aria-labelledby="t-six">
+    <div class="cards">
+      <a class="card" href="alevel.html" style="--c:#2a5db0">
+        <div class="em" aria-hidden="true">📈</div>
+        <h2>A-level (Single)</h2>
+        <p>Edexcel A-level Pure and Applied: June 2018 past papers, the Upper Sixth mocks and the shadow papers, with hints, mark schemes and grade boundaries.</p>
+        <span class="n">10 papers</span><span class="go">Start practising →</span>
+      </a>
+      <a class="card" href="alevel-fm.html" style="--c:#8a5cf6">
+        <div class="em" aria-hidden="true">➕</div>
+        <h2>A-level Further Maths</h2>
+        <p>A-level and AS Further Maths mocks and shadow papers: Core Pure, Further Statistics and Further Mechanics.</p>
+        <span class="n">4 papers</span><span class="go">Start practising →</span>
+      </a>
+    </div>
+  </section>
+  <section class="panel" id="p-gcse" role="tabpanel" aria-labelledby="t-gcse" hidden>
+    <div class="cards">
+      <a class="card" href="questions.html" style="--c:#2f9e5b">
+        <div class="em" aria-hidden="true">📝</div>
+        <h2>Edexcel IGCSE &amp; AQA Further Maths</h2>
+        <p>All nine papers: the IGCSE Maths mocks and June 2018 papers, plus the two Further Maths mocks.</p>
+        <span class="n">9 papers</span><span class="go">Start practising →</span>
+      </a>
+      <a class="card" href="igcse.html" style="--c:#c9a24a">
+        <div class="em" aria-hidden="true">📘</div>
+        <h2>Edexcel IGCSE</h2>
+        <p>The IGCSE Maths mocks and June 2018 papers only, without the Further Maths papers.</p>
+        <span class="n">7 papers</span><span class="go">Start practising →</span>
+      </a>
+    </div>
+  </section>
+
   <a class="card explore" href="explorer.html">
     <div class="em" aria-hidden="true">🏫</div>
     <div><h2>3D College Explorer</h2>
@@ -86,10 +120,23 @@ h1{margin:6px 0 10px;font:800 clamp(2.2rem,7vw,3.4rem)/1.1 var(--head);text-alig
     <span class="go">Explore →</span>
   </a>
   <div class="tips">
+    <p>📚 <b>Inside each course</b> the papers are grouped by year and then by type of paper, newest first.</p>
     <p>📱 <b>On an iPad or phone:</b> tap the Share button, then <b>Add to Home Screen</b>, and it opens like an app.</p>
     <p>💾 Your answers and progress are saved on the device you are using, so carry on with the same device and browser to pick up where you left off.</p>
   </div>
   <p class="foot">Works on iPad, phone and computer · no sign-in needed</p>
 </main>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(id,save){
+    tabs.forEach(function(t){var on=t.getAttribute('data-p')===id;t.setAttribute('aria-selected',on);document.getElementById('p-'+t.getAttribute('data-p')).hidden=!on});
+    if(save){try{localStorage.setItem('mq.stage',id)}catch(e){}}
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.getAttribute('data-p'),1)})});
+  var s=null;try{s=localStorage.getItem('mq.stage')}catch(e){}
+  show(s==='gcse'?'gcse':'six',0);
+})();
+</script>
 </body>
 </html>
