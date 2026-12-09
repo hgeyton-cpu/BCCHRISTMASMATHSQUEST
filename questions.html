@@ -509,6 +509,17 @@ a{color:var(--ink)}.homec a,.campus a{color:var(--ink);text-decoration-color:var
 .rt tfoot td{border-radius:0!important}
 .campus a,.homec a,.cwrap~p a,p a{color:var(--ink)!important;font-weight:500}
 .banner{font-weight:400}
+/* pupil chip on the papers screen */
+.pchip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin:0 auto 18px;max-width:760px;padding:12px 18px;background:#fff;border:1px solid var(--line,rgba(33,49,60,.2));color:var(--ink,#21313c);text-decoration:none}
+.pchip:hover{border-color:var(--ink,#21313c)}
+.pchip .pn{font-family:var(--serif,Georgia,serif);font-size:1.15rem}
+.pchip .lvl{display:inline-flex;align-items:center;gap:10px}
+.pchip .lvl b{font-weight:400;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase}
+.pchip .tier{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;border:1px solid currentColor;padding:2px 8px}
+.pchip .xpbar{display:inline-block;width:150px;height:6px;background:rgba(33,49,60,.12);position:relative}
+.pchip .xpbar i{position:absolute;left:0;top:0;bottom:0}
+.pchip .xpn{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#5d6c76}
+.pchip .pshop{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #b48d00}
 
 </style><meta name="robots" content="noindex,nofollow"><link rel="icon" href="icons/icon-192.png"><style>.sitenav{display:flex;gap:30px;flex-wrap:wrap;justify-content:flex-start;margin:0;padding:14px 0 0}.sitenav a{display:inline-flex;align-items:center;min-height:44px;padding:0 0 2px;border:0;border-bottom:1px solid #b48d00;border-radius:0;background:none;color:#21313c;font:400 .72rem "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;-webkit-tap-highlight-color:transparent}.sitenav a:active{opacity:.6}@media print{.sitenav{display:none}}@media(pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}</style></head>
 <body><div id="app"></div>
@@ -5979,7 +5990,25 @@ function confirmBox(title, msg, ok, cb, danger) {
 
 /* ---------- state ---------- */
 let cur = null, timerId = null;
-const persist = () => { if (cur) store('p.' + cur.p.key, cur.st); };
+const persist = () => { if (cur) { store('p.' + cur.p.key, cur.st); syncXP(); } };
+/* pupil XP: marks, finishing a paper and goblin presents all feed the chosen pupil */
+if (window.MQXP) MQXP.def = /^alevel/.test(COURSE.id || '') ? 'Isabelle' : 'Amelia';
+function syncXP() {
+  if (!window.MQXP || !cur) return;
+  try {
+    const { p, st } = cur; let lv = null; MQXP.onLevel = r => { lv = r; };
+    const g = MQXP.sync(p.key, { m: totalScore(st, p), d: st.done ? 1 : 0, x: st.done && st.mode === 'exam' ? 1 : 0 });
+    const first = g && st.done && !st.xpShown; if (first) { st.xpShown = 1; store('p.' + p.key, st); }
+    if (lv) toast(lv.name + ' reached level ' + lv.level + (lv.tierUp ? ' · ' + lv.tier.n + ' ' + lv.tier.s + ' tier!' : '!') + (first ? ' (+' + g + ' XP)' : ''));
+    else if (first) toast(MQXP.current() + ' earned ' + g + ' XP');
+  } catch (e) {}
+}
+function pupilChip() {
+  if (!window.MQXP) return null;
+  const i = MQXP.info(), c = el('a', { class: 'pchip', href: 'shop.html', title: 'Open the shop' });
+  c.innerHTML = '<span class="pn">' + i.name + '</span>' + MQXP.html() + '<span class="pshop">Shop &rarr;</span>';
+  return c;
+}
 const part_k = (qi, pi) => qi + '.' + pi;
 function partCap(part) { return part.t === 'self' ? part.m : Math.max(0, part.m - (part.am != null ? part.am : 1)); }
 function partMarks(part, c, meth) {
@@ -6022,6 +6051,54 @@ function runCheck(part, val, qi, pi) {
 }
 const fmtT = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 const fmtMins = m => m >= 60 ? Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
+
+(function(){
+'use strict';
+var K='mq.xp',KC='mq.xpc',MAXL=30;
+function jget(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var TIERS=[
+ {n:'Natural',s:'ℕ',min:1,col:'#9a6a3c'},
+ {n:'Integer',s:'ℤ',min:5,col:'#7d8a96'},
+ {n:'Rational',s:'ℚ',min:10,col:'#b48d00'},
+ {n:'Real',s:'ℝ',min:15,col:'#1f8a84'},
+ {n:'Complex',s:'ℂ',min:20,col:'#2f62c4'},
+ {n:'Infinite',s:'∞',min:25,col:'#21313c'}
+];
+function need(L){return 40*(L-1)*(L+2)/2}            /* total XP needed to reach level L */
+function levelOf(xp){var L=1;while(L<MAXL&&xp>=need(L+1))L++;return L}
+function tierOf(L){for(var i=TIERS.length-1;i>=0;i--)if(L>=TIERS[i].min)return TIERS[i];return TIERS[0]}
+function nextTier(L){for(var i=0;i<TIERS.length;i++)if(TIERS[i].min>L)return TIERS[i];return null}
+var X={TIERS:TIERS,MAXL:MAXL,def:'Amelia',onLevel:null,need:need};
+X.current=function(){var p=jget('mq.pupil',null);return p&&p.name?p.name:X.def};
+X.info=function(name){
+  name=name||X.current();var xp=jget(K,{})[name]||0,L=levelOf(xp),lo=need(L),hi=L<MAXL?need(L+1):lo,t=tierOf(L);
+  return {name:name,xp:xp,level:L,tier:t,next:nextTier(L),lo:lo,hi:hi,into:xp-lo,span:hi-lo,pct:L>=MAXL?1:(xp-lo)/(hi-lo),max:L>=MAXL}
+};
+X.add=function(n,name){
+  name=name||X.current();if(!(n>0))return;
+  var all=jget(K,{}),before=levelOf(all[name]||0);all[name]=(all[name]||0)+Math.round(n);jset(K,all);
+  var after=levelOf(all[name]);
+  if(after>before&&X.onLevel){var ti=tierOf(after);X.onLevel({name:name,level:after,tier:ti,tierUp:ti!==tierOf(before)})}
+};
+/* credit only what has not been credited yet for this paper (marks 10xp each, +100 finishing, +50 exam) */
+X.sync=function(key,m){
+  var c=jget(KC,{}),o=c[key]||{m:0,d:0,x:0},g=0;
+  if(m.m>o.m){g+=(m.m-o.m)*10;o.m=m.m}
+  if(m.d&&!o.d){g+=100;o.d=1}
+  if(m.x&&!o.x){g+=50;o.x=1}
+  c[key]=o;jset(KC,c);if(g)X.add(g);return g
+};
+X.gift=function(){X.add(25)};
+/* small progress block used on the home page, shop and papers screen */
+X.html=function(name){
+  var i=X.info(name),pc=Math.round(i.pct*100);
+  return '<span class="lvl"><b>Level '+i.level+'</b><span class="tier" style="color:'+i.tier.col+'">'+i.tier.n+' '+i.tier.s+'</span></span>'+
+   '<span class="xpbar" role="img" aria-label="'+pc+'% to the next level"><i style="width:'+pc+'%;background:'+i.tier.col+'"></i></span>'+
+   '<span class="xpn">'+(i.max?i.xp+' XP · top tier':i.into+' / '+i.span+' XP to level '+(i.level+1))+'</span>'
+};
+window.MQXP=X;
+})();
 
 /* ---------- several answer boxes -> one string for the checker ---------- */
 const BX = (() => {
@@ -6754,7 +6831,7 @@ const GOB = (() => {
       if (!String(v).trim()) { fb.className = 'fb gfb warn'; fb.textContent = 'Type an answer first.'; return; }
       const r = Checker.check(spec, v);
       if (r.res === 'correct') {
-        fb.className = 'fb gfb ok'; fb.textContent = '✓ Correct! You win a present!'; store('gifts', load('gifts', 0) + 1); paintG(); refreshGifts();
+        fb.className = 'fb gfb ok'; fb.textContent = '✓ Correct! You win a present!'; store('gifts', load('gifts', 0) + 1); if (window.MQXP) { MQXP.onLevel = r => toast(r.name + ' reached level ' + r.level + (r.tierUp ? ' · ' + r.tier.n + ' tier!' : '!')); MQXP.gift(); } paintG(); refreshGifts();
         FX.celebrate(m.firstChild, true); done(true);
       } else {
         tries++;
@@ -6860,7 +6937,7 @@ function homeView() {
   } else { grid = el('div', { class: 'grid' }); PAPERS.forEach(p => grid.append(card(p))); }
   return el('div', { class: 'wrap' },
     el('div', { class: 'hero' }, el('h1', {}, 'Maths Paper Practice' + (COURSE.name ? ' · ' + COURSE.name : '')), el('p', {}, 'Choose a paper. Work through it question by question with hints and mark schemes, or sit it as a timed exam. Every question you try builds Brighton College. Watch out for the Christmas goblin!')),
-    el('div', { class: 'who' }, el('label', { for: 'nm', style: 'font-weight:650' }, 'Your name'), el('input', { id: 'nm', type: 'text', placeholder: 'optional', value: name, maxlength: 40, oninput: e => store('name', e.target.value) }), gearBits(true)),
+    pupilChip(), el('div', { class: 'who' }, el('label', { for: 'nm', style: 'font-weight:650' }, 'Your name'), el('input', { id: 'nm', type: 'text', placeholder: 'optional', value: name, maxlength: 40, oninput: e => store('name', e.target.value) }), gearBits(true)),
     el('div', { class: 'homec' }, campusEl({ title: 'Build Brighton College ' })),
     grid,
     el('p', { class: 'foot' }, 'Your answers are saved in this browser only. Once the page has loaded it keeps working without Wi-Fi. Maths editor: MathLive (MIT licence). 3D: three.js (MIT licence). Version 5 · 7 Dec 2026.'));
@@ -7755,7 +7832,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       if(!app)return;var hero=app.querySelector('.hero');
       if(!hero||app.querySelector('.sitenav'))return;
       var n=document.createElement('nav');n.className='sitenav noprint';n.setAttribute('aria-label','Site links');
-      n.innerHTML='<a href="./">Home</a><a href="explorer.html">3D Explorer</a>';
+      n.innerHTML='<a href="./">Home</a><a href="explorer.html">3D Explorer</a><a href="shop.html">Shop</a>';
       hero.parentNode.insertBefore(n,hero);
     }
     if(app){new MutationObserver(nav).observe(app,{childList:true});nav();}
